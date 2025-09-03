@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto" >
+
+    <!-- TODO: Update blank fragment layout -->
+    <TextView
+        android:id="@+id/tv_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        android:text="DETECTED USB DEVICES"
+        />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_to_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="69dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/tv_status_dispenser"
+        app:layout_constraintTop_toBottomOf="@id/tv_header">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_usb"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="20dp"/>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <TextView
+        android:id="@+id/tv_status_dispenser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DISPENSER: CLOSED"
+        app:layout_constraintBottom_toTopOf="@id/tv_status_reader"
+        app:layout_constraintTop_toBottomOf="@id/swipe_to_refresh"/>
+    <TextView
+        android:id="@+id/tv_status_reader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="READER: CLOSED"
+        app:layout_constraintTop_toBottomOf="@id/tv_status_dispenser"/>
+
+    <TextView
+        android:id="@+id/tv_receive_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:freezesText="true"
+        android:gravity="bottom"
+        android:scrollbars="vertical"
+        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+        android:typeface="monospace"
+        app:layout_constraintBottom_toTopOf="@id/linear_reader"
+        app:layout_constraintTop_toBottomOf="@id/tv_status_reader"/>
+
+    <LinearLayout
+        android:id="@+id/linear_reader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="2"
+        app:layout_constraintBottom_toTopOf="@id/btn_get_balance"
+        app:layout_constraintTop_toBottomOf="@id/tv_receive_text">
+
+        <Button
+            android:layout_margin="10dp"
+            android:id="@+id/btn_open_reader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="OPEN READER" />
+
+        <Button
+            android:layout_margin="10dp"
+
+            android:id="@+id/btn_close_reader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="CLOSE READER" />
+    </LinearLayout>
+    <Button
+        android:id="@+id/btn_get_balance"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="GET BALANCE"
+        app:layout_constraintBottom_toTopOf="@id/linear_dispenser"
+        app:layout_constraintTop_toBottomOf="@id/linear_reader"/>
+
+    <LinearLayout
+        android:id="@+id/linear_dispenser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="2"
+        app:layout_constraintBottom_toTopOf="@id/btn_dispense_coin"
+        app:layout_constraintTop_toBottomOf="@id/btn_get_balance">
+
+        <Button
+            android:layout_margin="10dp"
+            android:id="@+id/btn_open_dispenser"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="OPEN DISPENSER" />
+
+        <Button
+            android:layout_margin="10dp"
+            android:id="@+id/btn_close_dispenser"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="CLOSE DISPENSER" />
+    </LinearLayout>
+    <Button
+        android:id="@+id/btn_dispense_coin"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DISPENSE COIN"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/linear_dispenser"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
