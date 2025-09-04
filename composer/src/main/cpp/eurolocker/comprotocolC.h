@@ -27,6 +27,12 @@ int composeCommand(unsigned char cla, unsigned char ins,
 int composeTLLV(unsigned char tag,
                 const unsigned char* data, int dataLen,
                 unsigned char* output, int* outputLen);
+
+int parseTLLV(const unsigned char* input, int inputLen,
+              unsigned char* tags,
+              unsigned char** values,
+              int* valueLens,
+              int* tllvCount);
 #ifdef __cplusplus
 }
 #endif

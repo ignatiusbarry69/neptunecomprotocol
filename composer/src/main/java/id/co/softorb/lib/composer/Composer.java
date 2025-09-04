@@ -24,6 +24,11 @@ public class Composer {
 
     private native int composeResponse(byte[] sw1sw2, byte[] data, int dataLen, byte[] output, int[] outputLen);
     private native int composeTLLV(byte tag, byte[] data, int dataLen, byte[] output, int[] outputLen);
+    private native int parseTLLV(byte[] input, int inputLen,
+                                 byte[] tags,
+                                 byte[][] values,
+                                 int[] valuesLen,
+                                 int[] tllvCount);
 
     private static Composer instance;
 
@@ -53,32 +58,16 @@ public class Composer {
         return composeResponse(sw1sw2, data, dataLen, output, outputLen);
     }
 
-    public int getTllvList(Map<Byte, byte[]> input, byte[] output) {
-        int totalLen = 0;
-
-        for (Map.Entry<Byte, byte[]> entry : input.entrySet()) {
-            byte tag = entry.getKey();
-            byte[] data = entry.getValue();
-
-            int[] outLen = new int[1];
-            byte[] temp = new byte[output.length]; // temp buffer
-
-            int res = composeTLLV(tag, data, data.length, temp, outLen);
-            if (res != 0) {
-                return res; // error
-            }
-
-            System.arraycopy(temp, 0, output, totalLen, outLen[0]);
-            totalLen += outLen[0];
-        }
-
-        return totalLen;
-    }
-
-
     public int composeTLLVComProtocol(byte tag, byte[] data, int dataLen, byte[] output, int[] outputLen){
         return composeTLLV(tag, data, dataLen, output, outputLen);
     }
 
+    public int parseTLLVComProtocol(byte[] input, int inputLen,
+                                 byte[] tags,
+                                 byte[][] values,
+                                 int[] valuesLen,
+                                 int[] tllvCount){
+        return parseTLLV(input, inputLen, tags, values, valuesLen, tllvCount);
+    }
 
 }
