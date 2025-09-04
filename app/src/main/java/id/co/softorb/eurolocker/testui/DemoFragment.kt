@@ -33,15 +33,19 @@ import id.co.softorb.eurolocker.usbserial.driver.UsbSerialProber
 import id.co.softorb.eurolocker.usbserial.util.HexDump
 import id.co.softorb.eurolocker.usbserial.util.SerialInputOutputManager
 import id.co.softorb.lib.composer.Composer
+import id.co.softorb.lib.composer.Constants
+import id.co.softorb.lib.composer.ParseResult
 import id.co.softorb.library.helper.Hex
 import java.io.IOException
 import id.co.softorb.library.helper.logger
+import kotlin.math.log
 
 class DemoFragment : Fragment(), SerialInputOutputManager.Listener {
     private var _binding: FragmentDemoBinding? = null
     private val binding get() = _binding!!
     private val loghelper = logger.getInstance()
     private lateinit var usbTypeListAdapter: USBTypeListAdapter
+    val composer: Composer = Composer.getInstance()
 
     private var baudrate = 38400
     private var port: Int = 0
@@ -74,13 +78,13 @@ class DemoFragment : Fragment(), SerialInputOutputManager.Listener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val composer = Composer()
-        val input = byteArrayOf(
-            0x02, 0x00, 0x05, 0x00,
-            0x81.toByte(), 0x00, 0x00, 0x00,
-            0x84.toByte()
-        )
-        composer.parseCommand(input)
+//        val composer = Composer()
+//        val input = byteArrayOf(
+//            0x02, 0x00, 0x05, 0x00,
+//            0x81.toByte(), 0x00, 0x00, 0x00,
+//            0x84.toByte()
+//        )
+//        composer.parseCommand(input)
 
         broadcastReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -168,9 +172,9 @@ class DemoFragment : Fragment(), SerialInputOutputManager.Listener {
             }
         }*/
         var driver = UsbSerialProber.getDefaultProber().probeDevice(device)
-        if (driver == null) {
-            driver = CustomProber.getCustomProber().probeDevice(device)
-        }
+//        if (driver == null) {
+//            driver = CustomProber.getCustomProber().probeDevice(device)
+//        }
         if (driver == null) {
             status("connection failed: no driver for device")
             return
@@ -279,7 +283,10 @@ class DemoFragment : Fragment(), SerialInputOutputManager.Listener {
         spn.append("receive " + data.size + " bytes\n")
         if (data.size > 0) spn.append(HexDump.dumpHexString(data)).append("\n")
         binding.tvReceiveText.append(Hex.bytesToHexString(data))
+
+//        parseCommand(data)
     }
+
 
     /*
     public static byte[] StringToByteArray(String s)

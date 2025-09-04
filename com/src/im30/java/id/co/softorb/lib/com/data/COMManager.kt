@@ -26,15 +26,18 @@ class COMManager(
     }
 
     override fun open(port: UartPort, baudRate: Int): Int {
+        loghelper.PrintString(this,"port port e: "+ port.name.toString())
         val uartParam = UartParam().apply {
             setPort(port.toEUartPort())
             setAttr("$baudRate,8,n,1")
         }
         uartComm = com.getUartComm(uartParam)
+        loghelper.PrintString(this,"port port: "+ uartParam.port.toString())
+
         if(uartComm==null){
-            return OK;
-        }else{
             return NOT_OK;
+        }else{
+            return OK;
         }
     }
 
@@ -57,13 +60,13 @@ class COMManager(
         }
     }
 
-    override fun recv(len: Int): ByteArray? {
+    override fun recv(): ByteArray? {
         if (uartComm != null) {
             try {
                 connect()
                 if (uartComm!!.connectStatus == EConnectStatus.CONNECTED) {
-                    val result = uartComm!!.recv(len)
-                    loghelper.PrintString(this, "COM recv success")
+                    val result = uartComm!!.recvNonBlocking()
+//                    loghelper.PrintString(this, "COM recv success")
                     return result
                 } else {
                     loghelper.PrintString(this, "COM recv fail, connect first!")
@@ -85,7 +88,7 @@ class COMManager(
                     uartComm!!.connect()
 
                 } else {
-                    loghelper.PrintString(this, "COM success to connect")
+//                    loghelper.PrintString(this, "COM success to connect")
                 }
             } catch (e: CommException) {
                 loghelper.PrintString(this, "COM fail to connect")

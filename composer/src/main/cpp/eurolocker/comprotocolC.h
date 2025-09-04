@@ -24,7 +24,9 @@ int composeCommand(unsigned char cla, unsigned char ins,
                    const unsigned char* data, int dataLen,
                    unsigned char* output, int* outputLen);
 
-
+int composeTLLV(unsigned char tag,
+                const unsigned char* data, int dataLen,
+                unsigned char* output, int* outputLen);
 #ifdef __cplusplus
 }
 #endif

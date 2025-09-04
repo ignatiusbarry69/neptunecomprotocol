@@ -6,5 +6,5 @@ interface ICOMManager {
     fun getUartPortList():List<UartPort>
     fun open(port: UartPort, baudRate: Int): Int
     fun send(data: ByteArray)
-    fun recv(len: Int):ByteArray?
+    fun recv( ):ByteArray?
 }

@@ -1,5 +1,14 @@
 package id.co.softorb.lib.composer;
 
+import static id.co.softorb.lib.composer.Constants.EUROLOCKER_DVC_INFO_CORRECT;
+import static id.co.softorb.lib.composer.Constants.EUROLOCKER_DVC_INFO_INCORRECT_P1P2;
+import static id.co.softorb.lib.composer.Constants.EUROLOCKER_DVC_SETTING_PARAM_CORRECT;
+import static id.co.softorb.lib.composer.Constants.EUROLOCKER_DVC_SETTING_PARAM_INCORRECT_P1P2;
+import static id.co.softorb.lib.composer.Constants.EUROLOCKER_UNKNOWN;
+import static id.co.softorb.lib.composer.Constants.PROTOCOL_SUCCESS;
+
+import java.util.Map;
+
 import id.co.softorb.library.helper.logger;
 
 
@@ -14,62 +23,62 @@ public class Composer {
 
 
     private native int composeResponse(byte[] sw1sw2, byte[] data, int dataLen, byte[] output, int[] outputLen);
+    private native int composeTLLV(byte tag, byte[] data, int dataLen, byte[] output, int[] outputLen);
 
+    private static Composer instance;
 
-    logger loghelper = logger.getInstance();
+    private Composer() {
+        // private constructor to prevent instantiation
+    }
 
-    public void parseCommand(byte[] input) {
-        byte[] cla = new byte[1];
-        byte[] ins = new byte[1];
-        byte[] p1  = new byte[1];
-        byte[] p2  = new byte[1];
-        byte[] p3  = new byte[1];
-        byte[] data = new byte[256];
-        int[] dataLen = new int[1];
-
-        int iRet = parseCommand(input, input.length, cla, ins, p1, p2, p3, data, dataLen);
-
-        if (iRet == 0) {
-            switch (ins[0] & 0xFF) {
-                case 0x80:
-                    System.out.println("get device info command");
-                    if(!(p1[0] == 0x00 && p2[0] == 0x00)) {
-                        loghelper.LogFunction("Device Info Invalid P1 P2");
-//                        int jRet = composeResponseGetDeviceInfo(new byte[]{ (byte) 0x6A, (byte) 0x85}, new byte[0]);
-                        break;
-                    }else if(!(p3[0] == 0x00)){
-                        loghelper.LogFunction("Device Info Incorrect P3");
-//                        composeResponseGetDeviceInfo()
-                    }
-                    break;
-                case 0x81:
-
-                    break;
-                case 0x90:
-                    System.out.println("reset command");
-                    System.out.println("Data length: " + dataLen[0]);
-                    break;
-                default:
-                    System.out.println("unknown command");
-                    break;
+    public static Composer getInstance() {
+        if (instance == null) {
+            synchronized (Composer.class) {
+                if (instance == null) {
+                    instance = new Composer();
+                }
             }
-        } else {
-            System.out.println("parseCommand failed");
         }
+        return instance;
     }
 
-    public int composeResponseGetDeviceInfo(byte[] sw1sw2, byte[] data) {
-        byte[] output = new byte[256];
-        int[] outputLen = new int[1];
-        int iRet = composeResponse(sw1sw2, data, data.length, output, outputLen);
-        if (iRet == 0) {
-            System.out.println("composeResponseGetDeviceInfo success");
-            return iRet;
-
-            // handle output as needed
-        } else {
-            System.out.println("composeResponseGetDeviceInfo failed");
-            return iRet;
-        }
+    public int parseCommandComProtocol(byte[] input, int inputLen,
+                                  byte[] cla, byte[] ins,
+                                  byte[] p1, byte[] p2, byte[] p3,
+                                  byte[] data, int[] dataLen) {
+        return parseCommand(input, inputLen, cla, ins, p1, p2, p3, data, dataLen);
     }
+
+    public int composeResponseComProtocol(byte[] sw1sw2, byte[] data, int dataLen, byte[] output, int[] outputLen) {
+        return composeResponse(sw1sw2, data, dataLen, output, outputLen);
+    }
+
+    public int getTllvList(Map<Byte, byte[]> input, byte[] output) {
+        int totalLen = 0;
+
+        for (Map.Entry<Byte, byte[]> entry : input.entrySet()) {
+            byte tag = entry.getKey();
+            byte[] data = entry.getValue();
+
+            int[] outLen = new int[1];
+            byte[] temp = new byte[output.length]; // temp buffer
+
+            int res = composeTLLV(tag, data, data.length, temp, outLen);
+            if (res != 0) {
+                return res; // error
+            }
+
+            System.arraycopy(temp, 0, output, totalLen, outLen[0]);
+            totalLen += outLen[0];
+        }
+
+        return totalLen;
+    }
+
+
+    public int composeTLLVComProtocol(byte tag, byte[] data, int dataLen, byte[] output, int[] outputLen){
+        return composeTLLV(tag, data, dataLen, output, outputLen);
+    }
+
+
 }
