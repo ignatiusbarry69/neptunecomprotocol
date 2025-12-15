@@ -78,7 +78,7 @@ class TestingFragment : Fragment() {
                 }
 
                 0x81 -> {
-                    if (!(p1[0].toInt() == 0x01 && p2[0].toInt() == 0x02)) {
+                    if (!(p1[0].toInt() == 0x04 && p2[0].toInt() == 0x00)) {
                         loghelper.PrintString(this, "Device Setting Param Invalid P1 P2")
                         sendP1P2Wrong()
                     } else {
@@ -118,28 +118,50 @@ class TestingFragment : Fragment() {
                 }
 
                 0x90 -> {
-                    if (!((p1[0].toInt() == 0x01 || p1[0].toInt() == 0x02 || p1[0].toInt() == 0x03) && p2[0].toInt() == 0x00)) {
-                        loghelper.PrintString(this, "Payment Invalid P1 P2")
-                        sendP1P2Wrong()
-                    }else{
-                        when(p1[0].toInt()){
-                            0x01 -> {
-                                loghelper.PrintString(this, "Minta payment pake credit debit")
-                                sendDebitCredit()
-//                                Credit/Debit card
-                            }
-                            0x02 -> {
-                                loghelper.PrintString(this, "Minta payment pake qris")
-                                sendQris()
-//                                QRIS
-                            }
-                            0x03 -> {
-                                loghelper.PrintString(this, "Minta payment pake ewallet")
-                                sendEwallet()
-//                                    Ewallet (BCA, BNI, Mandiri, BRI, Bank DKI)
+//                    val p1Correct: Boolean = (p1[0].toInt() == 0x00 || p1[0].toInt() == 0x01 )
+//                    val p2Correct: Boolean = (p2[0].toInt() == 0x01 || p2[0].toInt() == 0x02 || p2[0].toInt() == 0x03)
+//                    if (!( p1Correct && p2Correct)) {
+//                        loghelper.PrintString(this, "Payment Invalid P1 P2")
+//                        sendP1P2Wrong()
+//                    }else{
+//
+//                    }
+                    when(p1[0].toInt()){
+                        0x00 -> {
+                            val p2Correct: Boolean = p2[0].toInt() == 0x00
+                            if(p2Correct){
+                                sendCancelPayment()
+                            }else{
+                                loghelper.PrintString(this, "Cancel Payment Invalid P2")
+                                sendP1P2Wrong()
                             }
                         }
+                        0x01 -> {
+                            val p2Correct: Boolean = (p2[0].toInt() == 0x01 || p2[0].toInt() == 0x02 || p2[0].toInt() == 0x03)
+                            if (!(p2Correct)) {
+                                loghelper.PrintString(this, "Payment Invalid P1 P2")
+                                sendP1P2Wrong()
+                            }else{
+                                when(p2[0].toInt()){
+                                    0x01 -> {
+                                        loghelper.PrintString(this, "Minta payment pake credit debit")
+                                        sendDebitCredit()
+                                    }
+                                    0x02 -> {
+                                        loghelper.PrintString(this, "Minta payment pake qris")
+                                        sendQris()
+                                    }
+                                    0x03 -> {
+                                        loghelper.PrintString(this, "Minta payment pake ewallet")
+                                        sendEwallet()
+                                    }
+                                }
+                            }
+
+
+                        }
                     }
+
 //                    0xD100 Incorrect data
 //                    0x6F00 Command Fail
 //                    0x6985 Authentication Fail
@@ -168,6 +190,22 @@ class TestingFragment : Fragment() {
             }
         }
     }
+
+    private fun sendCancelPayment() {
+        loghelper.LogFunction(this)
+
+        val sw1sw2 = byteArrayOf(0x90.toByte(), 0x00.toByte())
+        val data = ByteArray(0)
+        val output = ByteArray(256)
+        val outputLen = IntArray(1)
+        val result = composer.composeResponseComProtocol(sw1sw2, data, data.size, output, outputLen)
+        if (result == Constants.PROTOCOL_SUCCESS) {
+            viewModel.send(output.copyOf(outputLen[0]))
+        } else {
+            loghelper.PrintString(this, "composeResponse failed: $result")
+        }
+    }
+
     private fun sendDebitCredit() {
         loghelper.LogFunction(this)
 
